@@ -1,174 +1,172 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Play Books Notes → JSON Converter</title>
+    <title>Play Books Notes → JSON</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- JSZip per lettura e creazione archivi ZIP -->
+    <!-- JSZip -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <!-- Mammoth.js per convertire .docx in HTML pulito nel browser -->
+    <!-- Mammoth.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
-    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <!-- Inter & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Inter', 'sans-serif'],
+                        mono: ['SF Mono', 'JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        apple: {
+                            bg: '#000000',
+                            surface: '#1C1C1E',
+                            elevated: '#2C2C2E',
+                            border: 'rgba(255, 255, 255, 0.1)',
+                            blue: '#0A84FF',
+                            blueHover: '#409CFF',
+                            green: '#30D158',
+                            red: '#FF453A',
+                            label: '#FFFFFF',
+                            secondary: '#8E8E93',
+                        }
                     }
                 }
             }
         }
     </script>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+<body class="bg-apple-bg text-apple-label min-h-screen flex flex-col antialiased selection:bg-apple-blue/30 selection:text-white">
 
-    <!-- Header -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-10">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+    <!-- Navigation Bar (Apple Translucent Style) -->
+    <header class="sticky top-0 z-20 bg-apple-bg/80 backdrop-blur-xl border-b border-apple-border">
+        <div class="max-w-4xl mx-auto px-5 h-14 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-7 h-7 rounded-lg bg-apple-blue flex items-center justify-center text-white shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
                     </svg>
                 </div>
-                <div>
-                    <h1 class="text-lg font-bold text-slate-900 leading-tight">Play Books Notes → JSON</h1>
-                    <p class="text-xs text-slate-500">Elaborazione 100% locale nel browser • Nessun dato inviato a server</p>
-                </div>
+                <span class="font-semibold text-[15px] tracking-tight">Notes to JSON</span>
             </div>
-            <div class="flex items-center gap-2">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    Pronto per GitHub Pages
-                </span>
-            </div>
+            <span class="text-xs font-medium text-apple-secondary">Local & Private</span>
         </div>
     </header>
 
     <!-- Main Content -->
-    <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8">
+    <main class="flex-grow max-w-4xl w-full mx-auto px-5 py-8 space-y-6">
 
-        <!-- Istruzioni rapide -->
-        <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
-            <h2 class="text-sm font-semibold uppercase tracking-wider text-indigo-600 mb-3">Come esportare da Google Drive</h2>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-slate-600">
-                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                    <span class="font-bold text-slate-900 block mb-1">1. Esportazione Massiva (Consigliata)</span>
-                    Vai su Google Drive, fai clic destro sulla cartella <strong>"Note di Play Libri"</strong> e seleziona <strong>Scarica</strong>. Drive creerà uno <code>.zip</code> con tutti i documenti in formato <code>.docx</code>.
-                </div>
-                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                    <span class="font-bold text-slate-900 block mb-1">2. File Singoli</span>
-                    Apri un singolo Google Doc delle note, vai su <strong>File → Scarica</strong> e scegli <strong>Microsoft Word (.docx)</strong> oppure <strong>Pagina web (.html, compressa)</strong>.
-                </div>
-                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                    <span class="font-bold text-slate-900 block mb-1">3. Converti & Scarica</span>
-                    Trascina i file o lo <code>.zip</code> qui sotto. Lo strumento estrarrà titolo, autore, capitoli, evidenziazioni, note e colori in un pacchetto <code>.zip</code> di file <code>.json</code>.
-                </div>
+        <!-- Compact Steps (Apple Grouped Inset Style) -->
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="bg-apple-surface rounded-2xl p-4 border border-apple-border">
+                <div class="text-xs font-semibold text-apple-blue mb-1">01 · Export</div>
+                <p class="text-[13px] text-apple-secondary leading-snug">Download your <strong>Play Books Notes</strong> folder or individual docs from Google Drive.</p>
+            </div>
+            <div class="bg-apple-surface rounded-2xl p-4 border border-apple-border">
+                <div class="text-xs font-semibold text-apple-blue mb-1">02 · Drop</div>
+                <p class="text-[13px] text-apple-secondary leading-snug">Import <code class="text-white/90">.zip</code>, <code class="text-white/90">.docx</code>, or <code class="text-white/90">.html</code> files below.</p>
+            </div>
+            <div class="bg-apple-surface rounded-2xl p-4 border border-apple-border">
+                <div class="text-xs font-semibold text-apple-blue mb-1">03 · Download</div>
+                <p class="text-[13px] text-apple-secondary leading-snug">Export all structured <code class="text-white/90">.json</code> files in a single archive.</p>
             </div>
         </section>
 
-        <!-- Area Upload / Drag & Drop -->
+        <!-- Dropzone -->
         <section>
-            <div id="dropzone" class="relative border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-white hover:bg-indigo-50/30 rounded-2xl p-8 sm:p-12 text-center transition-all cursor-pointer shadow-sm group">
+            <div id="dropzone" class="relative rounded-3xl bg-apple-surface hover:bg-apple-elevated/60 border border-dashed border-white/20 hover:border-apple-blue p-10 sm:p-14 text-center transition-all duration-200 cursor-pointer group">
                 <input type="file" id="fileInput" multiple accept=".zip,.docx,.html,.htm" class="hidden">
                 
-                <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-indigo-50 text-indigo-600 group-hover:scale-105 transition-transform flex items-center justify-center">
-                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                <div class="w-12 h-12 mx-auto mb-3.5 rounded-2xl bg-apple-blue/15 text-apple-blue group-hover:scale-105 transition-transform flex items-center justify-center">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"></path>
                     </svg>
                 </div>
                 
-                <h3 class="text-lg font-semibold text-slate-900 mb-1">Trascina qui i tuoi file o archivi ZIP</h3>
-                <p class="text-sm text-slate-500 mb-5 max-w-md mx-auto">Supporta file singoli o multipli in formato <code class="text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded">.zip</code>, <code class="text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded">.docx</code> e <code class="text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded">.html</code> esportati da Google Drive.</p>
+                <h2 class="text-[17px] font-semibold tracking-tight text-white mb-1">Drop files or ZIP archive</h2>
+                <p class="text-[13px] text-apple-secondary mb-6">Supports .zip, .docx, and .html</p>
                 
-                <button type="button" id="selectFilesBtn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm shadow-sm transition-colors">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                    </svg>
-                    Seleziona file dal computer
+                <button type="button" id="selectFilesBtn" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-apple-blue hover:bg-apple-blueHover active:scale-[0.98] text-white font-medium text-[14px] transition-all">
+                    Choose Files
                 </button>
             </div>
         </section>
 
-        <!-- Barra di stato / Errori -->
-        <div id="statusBanner" class="hidden rounded-xl p-4 text-sm font-medium flex items-center justify-between"></div>
+        <!-- Status Banner -->
+        <div id="statusBanner" class="hidden rounded-2xl px-4 py-3 text-[13px] font-medium flex items-center justify-between"></div>
 
-        <!-- Sezione Risultati -->
-        <section id="resultsSection" class="hidden space-y-4">
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <!-- Results Section -->
+        <section id="resultsSection" class="hidden space-y-3">
+            <!-- Action Header -->
+            <div class="bg-apple-surface rounded-2xl border border-apple-border px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                        Libri convertiti
-                        <span id="booksCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700">0</span>
-                    </h2>
-                    <p id="totalAnnotationsText" class="text-sm text-slate-500 mt-0.5">0 annotazioni totali estratte</p>
+                    <div class="flex items-center gap-2">
+                        <h3 class="text-[15px] font-semibold text-white">Converted Books</h3>
+                        <span id="booksCountBadge" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-white/10 text-white">0</span>
+                    </div>
+                    <p id="totalAnnotationsText" class="text-xs text-apple-secondary mt-0.5">0 annotations</p>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-3">
-                    <button id="clearAllBtn" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 font-medium text-sm transition-colors">
-                        Svuota lista
+                <div class="flex items-center gap-2.5">
+                    <button id="clearAllBtn" class="px-4 py-2 rounded-full bg-apple-elevated hover:bg-white/15 text-apple-secondary hover:text-white font-medium text-[13px] transition-colors">
+                        Clear
                     </button>
-                    <button id="downloadZipBtn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition-colors">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    <button id="downloadZipBtn" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-apple-blue hover:bg-apple-blueHover active:scale-[0.98] text-white font-medium text-[13px] transition-all">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"></path>
                         </svg>
-                        Scarica tutto (.ZIP)
+                        Download ZIP
                     </button>
                 </div>
             </div>
 
-            <!-- Lista dei file convertiti -->
-            <div id="booksList" class="grid grid-cols-1 gap-3"></div>
+            <!-- Inset Grouped List (Apple Settings Style) -->
+            <div id="booksList" class="bg-apple-surface rounded-2xl border border-apple-border divide-y divide-apple-border overflow-hidden"></div>
         </section>
 
     </main>
 
-    <!-- Modal Anteprima JSON -->
-    <div id="previewModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-                <div>
-                    <h3 id="modalTitle" class="font-bold text-slate-900 truncate max-w-md sm:max-w-lg">Anteprima JSON</h3>
-                    <p id="modalSubtitle" class="text-xs text-slate-500"></p>
+    <!-- JSON Preview Sheet / Modal -->
+    <div id="previewModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-apple-surface rounded-3xl max-w-2xl w-full max-h-[82vh] flex flex-col shadow-2xl border border-apple-border overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-apple-border flex items-center justify-between bg-apple-elevated/50">
+                <div class="min-w-0 pr-4">
+                    <h3 id="modalTitle" class="font-semibold text-[15px] text-white truncate">Preview</h3>
+                    <p id="modalSubtitle" class="text-xs text-apple-secondary truncate"></p>
                 </div>
-                <div class="flex items-center gap-2">
-                    <button id="copyJsonBtn" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition-colors">
-                        Copia JSON
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="copyJsonBtn" class="px-3.5 py-1.5 rounded-full bg-apple-blue hover:bg-apple-blueHover text-white text-xs font-medium transition-colors">
+                        Copy
                     </button>
-                    <button id="closeModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/50 transition-colors">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    <button id="closeModalBtn" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-apple-secondary hover:text-white flex items-center justify-center transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
                         </svg>
                     </button>
                 </div>
             </div>
-            <div class="p-6 overflow-y-auto bg-slate-900 text-slate-100 flex-grow">
+            <div class="p-5 overflow-y-auto bg-black/60 text-white/90 flex-grow">
                 <pre id="modalCode" class="font-mono text-xs leading-relaxed whitespace-pre-wrap break-words"></pre>
             </div>
         </div>
     </div>
 
-    <!-- Footer -->
-    <footer class="border-t border-slate-200 bg-white py-6 mt-12">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center text-xs text-slate-500">
-            Progettato per funzionare interamente lato client (HTML + JS). Carica questo singolo file <code>index.html</code> su un repository GitHub e attiva GitHub Pages.
-        </div>
+    <!-- Minimal Footer -->
+    <footer class="py-6 text-center text-xs text-apple-secondary">
+        Client-side processing · Ready for GitHub Pages
     </footer>
 
-    <!-- Logica Applicativa -->
+    <!-- Application Logic -->
     <script>
-        // Stato globale dei libri elaborati
         let convertedBooks = [];
 
-        // Riferimenti DOM
         const dropzone = document.getElementById('dropzone');
         const fileInput = document.getElementById('fileInput');
         const selectFilesBtn = document.getElementById('selectFilesBtn');
@@ -180,7 +178,6 @@
         const downloadZipBtn = document.getElementById('downloadZipBtn');
         const clearAllBtn = document.getElementById('clearAllBtn');
 
-        // Modal
         const previewModal = document.getElementById('previewModal');
         const modalTitle = document.getElementById('modalTitle');
         const modalSubtitle = document.getElementById('modalSubtitle');
@@ -188,7 +185,6 @@
         const closeModalBtn = document.getElementById('closeModalBtn');
         const copyJsonBtn = document.getElementById('copyJsonBtn');
 
-        // Event Listeners Drag & Drop
         selectFilesBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             fileInput.click();
@@ -198,16 +194,16 @@
 
         dropzone.addEventListener('dragover', (e) => {
             e.preventDefault();
-            dropzone.classList.add('border-indigo-500', 'bg-indigo-50/50');
+            dropzone.classList.add('border-apple-blue', 'bg-apple-elevated');
         });
 
         dropzone.addEventListener('dragleave', () => {
-            dropzone.classList.remove('border-indigo-500', 'bg-indigo-50/50');
+            dropzone.classList.remove('border-apple-blue', 'bg-apple-elevated');
         });
 
         dropzone.addEventListener('drop', (e) => {
             e.preventDefault();
-            dropzone.classList.remove('border-indigo-500', 'bg-indigo-50/50');
+            dropzone.classList.remove('border-apple-blue', 'bg-apple-elevated');
             if (e.dataTransfer.files.length > 0) {
                 handleFiles(e.dataTransfer.files);
             }
@@ -216,30 +212,27 @@
         fileInput.addEventListener('change', (e) => {
             if (e.target.files.length > 0) {
                 handleFiles(e.target.files);
-                fileInput.value = ''; // Reset per permettere ricaricamento
+                fileInput.value = '';
             }
         });
 
-        // Mostra messaggi di stato
         function showStatus(message, type = 'info') {
-            statusBanner.classList.remove('hidden', 'bg-indigo-50', 'text-indigo-700', 'border-indigo-200', 'bg-red-50', 'text-red-700', 'border-red-200', 'bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
-            statusBanner.classList.add('border');
+            statusBanner.className = 'rounded-2xl px-4 py-3 text-[13px] font-medium flex items-center justify-between border';
             
             if (type === 'error') {
-                statusBanner.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
+                statusBanner.classList.add('bg-apple-red/15', 'text-apple-red', 'border-apple-red/30');
             } else if (type === 'success') {
-                statusBanner.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
+                statusBanner.classList.add('bg-apple-green/15', 'text-apple-green', 'border-apple-green/30');
             } else {
-                statusBanner.classList.add('bg-indigo-50', 'text-indigo-700', 'border-indigo-200');
+                statusBanner.classList.add('bg-apple-surface', 'text-apple-secondary', 'border-apple-border');
             }
             
             statusBanner.innerHTML = `<span>${message}</span>`;
             statusBanner.classList.remove('hidden');
         }
 
-        // Gestione principale dei file in ingresso
         async function handleFiles(fileList) {
-            showStatus('Elaborazione dei file in corso...', 'info');
+            showStatus('Processing files...', 'info');
             let processedCount = 0;
             let errorCount = 0;
 
@@ -250,7 +243,6 @@
                     if (ext === 'zip') {
                         const zip = await JSZip.loadAsync(file);
                         for (const [relativePath, zipEntry] of Object.entries(zip.files)) {
-                            // Ignora cartelle e file nascosti macOS (__MACOSX, .DS_Store)
                             if (zipEntry.dir || relativePath.includes('__MACOSX') || relativePath.split('/').pop().startsWith('.')) {
                                 continue;
                             }
@@ -283,7 +275,7 @@
                         processedCount++;
                     }
                 } catch (err) {
-                    console.error(`Errore elaborando ${file.name}:`, err);
+                    console.error(`Error processing ${file.name}:`, err);
                     errorCount++;
                 }
             }
@@ -291,13 +283,12 @@
             renderUI();
 
             if (processedCount > 0) {
-                showStatus(`Elaborati con successo ${processedCount} documenti.${errorCount > 0 ? ` (${errorCount} file non validi ignorati)` : ''}`, 'success');
+                showStatus(`Converted ${processedCount} ${processedCount === 1 ? 'file' : 'files'}.${errorCount > 0 ? ` (${errorCount} skipped)` : ''}`, 'success');
             } else {
-                showStatus('Nessun file valido trovato. Assicurati di caricare file .docx, .html o .zip esportati da Google Play Libri.', 'error');
+                showStatus('No valid files found. Upload .docx, .html, or .zip files.', 'error');
             }
         }
 
-        // Aggiunge o sostituisce un libro nella lista in base al nome file
         function addOrUpdateBook(bookData) {
             const existingIndex = convertedBooks.findIndex(b => b.fileName === bookData.fileName);
             if (existingIndex > -1) {
@@ -307,9 +298,7 @@
             }
         }
 
-        // Converte un buffer .docx in HTML tramite Mammoth.js e poi estrae i dati
         async function parseDocxBuffer(arrayBuffer, fallbackTitle) {
-            // Mappatura stili per preservare eventuali colori di sfondo/evidenziazione
             const options = {
                 styleMap: [
                     "p[style-name='Title'] => h1:fresh",
@@ -322,22 +311,17 @@
             return parseHtmlString(result.value, fallbackTitle);
         }
 
-        // Parser intelligente della struttura HTML esportata da Google Play Libri
         function parseHtmlString(htmlString, fallbackFileName) {
             const parser = new DOMParser();
             const doc = parser.parseFromString(htmlString, 'text/html');
 
-            // Pulisce il nome file di base (es. rimuove "Note da " se presente)
             let cleanFileName = sanitizeFileName(fallbackFileName);
-
-            let titolo = fallbackFileName.replace(/^Note da\s+/i, '').replace(/^Notes from\s+/i, '').trim();
-            let autore = "";
-            let editore = "";
+            let title = fallbackFileName.replace(/^Note da\s+/i, '').replace(/^Notes from\s+/i, '').trim();
+            let author = "";
+            let publisher = "";
             let currentChapter = null;
-            const annotazioni = [];
+            const annotations = [];
 
-            // 1. Estrazione Metadati iniziali (prima della prima tabella)
-            // Google Play Libri mette Titolo, Autore e Editore in cima prima delle tabelle
             const bodyChildren = Array.from(doc.body.children);
             let headerTexts = [];
 
@@ -345,7 +329,6 @@
                 if (el.tagName === 'TABLE') break;
                 const txt = el.textContent.trim();
                 if (txt && !txt.toLowerCase().includes('sincronizzato da google play libri') && !txt.toLowerCase().includes('synced by google play books')) {
-                    // Evita di prendere il nome del primo capitolo come autore se ci sono troppi elementi
                     if (el.tagName === 'H1' || el.tagName === 'H2' || el.tagName === 'P') {
                         headerTexts.push({ tag: el.tagName, text: txt });
                     }
@@ -353,37 +336,30 @@
             }
 
             if (headerTexts.length > 0) {
-                titolo = headerTexts[0].text;
+                title = headerTexts[0].text;
                 if (headerTexts.length > 1 && headerTexts[1].tag !== 'H2') {
-                    autore = headerTexts[1].text;
+                    author = headerTexts[1].text;
                 }
                 if (headerTexts.length > 2 && headerTexts[2].tag !== 'H2') {
-                    editore = headerTexts[2].text;
+                    publisher = headerTexts[2].text;
                 }
             }
 
-            // 2. Attraversamento sequenziale di Capitoli e Tabelle di Annotazioni
-            // Ogni annotazione in Play Libri è una <table> separata!
             const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_ELEMENT, null);
             let node;
-            let passedMetadata = false;
 
             while ((node = walker.nextNode())) {
-                // Rileva intestazioni di capitolo (H1, H2, H3 che non siano il titolo principale)
                 if (['H1', 'H2', 'H3'].includes(node.tagName)) {
                     const headingText = node.textContent.trim();
-                    if (headingText && headingText !== titolo && headingText !== autore) {
+                    if (headingText && headingText !== title && headingText !== author) {
                         currentChapter = headingText;
-                        passedMetadata = true;
                     }
                 }
 
-                // Rileva le tabelle delle evidenziazioni/note
                 if (node.tagName === 'TABLE') {
-                    passedMetadata = true;
                     const parsedRow = extractAnnotationFromTable(node, currentChapter);
                     if (parsedRow) {
-                        annotazioni.push(parsedRow);
+                        annotations.push(parsedRow);
                     }
                 }
             }
@@ -391,138 +367,117 @@
             return {
                 fileName: `${cleanFileName}.json`,
                 data: {
-                    titolo: titolo,
-                    autore: autore || null,
-                    editore: editore || null,
-                    esportato_il: new Date().toISOString(),
-                    totale_annotazioni: annotazioni.length,
-                    annotazioni: annotazioni
+                    title: title,
+                    author: author || null,
+                    publisher: publisher || null,
+                    exported_at: new Date().toISOString(),
+                    total_annotations: annotations.length,
+                    annotations: annotations
                 }
             };
         }
 
-        // Estrae i campi da una singola tabella di Google Play Libri
         function extractAnnotationFromTable(tableEl, chapter) {
             const cells = tableEl.querySelectorAll('td, th');
             if (cells.length === 0) return null;
 
-            // La tabella ha tipicamente 2 colonne: [0] = icona/colore, [1] = contenuti
-            // A volte può avere 1 colonna o tabelle annidate
             const leftCell = cells.length > 1 ? cells[0] : null;
             const contentCell = cells.length > 1 ? cells[1] : cells[0];
+            let color = detectHighlightColor(leftCell, contentCell);
 
-            // Estrazione colore dalla cella sinistra o dagli stili inline
-            let colore = detectHighlightColor(leftCell, contentCell);
-
-            // Estrazione paragrafi interni alla cella contenuti
             const paragraphs = Array.from(contentCell.querySelectorAll('p'))
-                .map(p => ({
-                    text: p.textContent.trim(),
-                    html: p.innerHTML,
-                    el: p
-                }))
+                .map(p => ({ text: p.textContent.trim() }))
                 .filter(p => p.text.length > 0);
 
-            // Fallback se non ci sono tag <p> dentro il <td>
             if (paragraphs.length === 0) {
                 const rawText = contentCell.textContent.trim();
                 if (!rawText) return null;
                 return {
-                    capitolo: chapter,
-                    testo_evidenziato: rawText,
-                    nota: null,
-                    colore: colore,
-                    data: null,
-                    pagina: null
+                    chapter: chapter,
+                    highlight: rawText,
+                    note: null,
+                    color: color,
+                    date: null,
+                    page: null
                 };
             }
 
-            let testoEvidenziato = null;
-            let nota = null;
-            let dataAnnotazione = null;
-            let pagina = null;
+            let highlight = null;
+            let note = null;
+            let date = null;
+            let page = null;
 
-            // L'ultimo paragrafo in Play Libri contiene quasi sempre: "Data • Pagina" o solo la Data o Pagina
             const lastP = paragraphs[paragraphs.length - 1].text;
             const metaMatch = parseFooterMetadata(lastP);
 
             let contentParagraphs = [...paragraphs];
             if (metaMatch.isMetadata) {
-                dataAnnotazione = metaMatch.data;
-                pagina = metaMatch.pagina;
-                contentParagraphs.pop(); // Rimuove la riga dei metadati dal contenuto testuale
+                date = metaMatch.date;
+                page = metaMatch.page;
+                contentParagraphs.pop();
             }
 
-            // Analisi dei paragrafi rimanenti:
-            // Caso A: 1 solo paragrafo -> è o un'evidenziazione o un segnalibro
-            // Caso B: 2+ paragrafi -> il primo è il testo evidenziato, i successivi sono la nota dell'utente
             if (contentParagraphs.length === 1) {
-                testoEvidenziato = contentParagraphs[0].text;
+                highlight = contentParagraphs[0].text;
             } else if (contentParagraphs.length >= 2) {
-                testoEvidenziato = contentParagraphs[0].text;
-                nota = contentParagraphs.slice(1).map(p => p.text).join('\n');
+                highlight = contentParagraphs[0].text;
+                note = contentParagraphs.slice(1).map(p => p.text).join('\n');
             }
 
-            // Ignora eventuali tabelle vuote o di layout non valide
-            if (!testoEvidenziato && !nota && !pagina) return null;
+            if (!highlight && !note && !page) return null;
 
             return {
-                capitolo: chapter,
-                testo_evidenziato: testoEvidenziato,
-                nota: nota,
-                colore: colore,
-                data: dataAnnotazione,
-                pagina: pagina
+                chapter: chapter,
+                highlight: highlight,
+                note: note,
+                color: color,
+                date: date,
+                page: page
             };
         }
 
-        // Riconosce la riga finale con Data e/o Numero di Pagina (es. "2 dicembre 2026 • 42" o "Pagina 42")
         function parseFooterMetadata(text) {
-            // Cerca pattern comuni di Google Play Libri (IT e EN)
             const hasPageWord = /\b(pagina|pag\.|page|p\.)\s*\d+/i.test(text);
             const hasDatePattern = /\b\d{1,2}\s+[a-zàèéìòù]+\s+\d{4}\b/i.test(text) || /\b[a-z]+\s+\d{1,2},\s+\d{4}\b/i.test(text);
             const hasBullet = text.includes('•') || text.includes('·');
 
             if (hasPageWord || hasDatePattern || (hasBullet && text.length < 60)) {
-                let data = null;
-                let pagina = null;
+                let date = null;
+                let page = null;
 
                 if (hasBullet) {
                     const parts = text.split(/[•·]/).map(s => s.trim());
                     for (const part of parts) {
                         if (/^\d+$/.test(part) || /\b(pagina|pag\.|page|p\.)/i.test(part)) {
-                            pagina = part.replace(/^(pagina|pag\.|page|p\.)\s*/i, '').trim();
+                            page = part.replace(/^(pagina|pag\.|page|p\.)\s*/i, '').trim();
                         } else {
-                            data = part;
+                            date = part;
                         }
                     }
                 } else if (hasPageWord && !hasDatePattern) {
-                    pagina = text.replace(/^(pagina|pag\.|page|p\.)\s*/i, '').trim();
+                    page = text.replace(/^(pagina|pag\.|page|p\.)\s*/i, '').trim();
                 } else {
-                    data = text;
+                    date = text;
                 }
 
-                return { isMetadata: true, data, pagina };
+                return { isMetadata: true, date, page };
             }
 
-            return { isMetadata: false, data: null, pagina: null };
+            return { isMetadata: false, date: null, page: null };
         }
 
-        // Rileva il colore di evidenziazione (Giallo, Verde, Blu, Rosso/Rosa)
         function detectHighlightColor(leftCell, contentCell) {
             const htmlToInspect = (leftCell ? leftCell.outerHTML : '') + (contentCell ? contentCell.innerHTML : '');
             const lower = htmlToInspect.toLowerCase();
 
-            // Mappa codici esadecimali e RGB standard di Google Play Libri
-            if (lower.includes('#fff176') || lower.includes('#fde073') || lower.includes('255, 241, 118') || lower.includes('yellow')) return 'giallo';
-            if (lower.includes('#aed581') || lower.includes('#c5e1a5') || lower.includes('174, 213, 129') || lower.includes('green')) return 'verde';
-            if (lower.includes('#81d4fa') || lower.includes('#90caf9') || lower.includes('129, 212, 250') || lower.includes('blue')) return 'blu';
-            if (lower.includes('#ef9a9a') || lower.includes('#f48fb1') || lower.includes('239, 154, 154') || lower.includes('red') || lower.includes('pink')) return 'rosso';
+            if (lower.includes('#fff176') || lower.includes('#fde073') || lower.includes('255, 241, 118') || lower.includes('yellow')) return 'yellow';
+            if (lower.includes('#aed581') || lower.includes('#c5e1a5') || lower.includes('174, 213, 129') || lower.includes('green')) return 'green';
+            if (lower.includes('#81d4fa') || lower.includes('#90caf9') || lower.includes('129, 212, 250') || lower.includes('blue')) return 'blue';
+            if (lower.includes('#ef9a9a') || lower.includes('#f48fb1') || lower.includes('239, 154, 154') || lower.includes('red') || lower.includes('pink')) return 'red';
 
             return null;
         }
 
-        // Sanitizza il nome del file per l'output JSON
         function sanitizeFileName(name) {
             return name
                 .replace(/^Note da\s+/i, '')
@@ -530,10 +485,9 @@
                 .replace(/[<>:"/\\|?*]+/g, '_')
                 .replace(/\s+/g, '_')
                 .replace(/_+/g, '_')
-                .replace(/^_|_$/g, '') || 'libro_senza_titolo';
+                .replace(/^_|_$/g, '') || 'untitled_book';
         }
 
-        // Aggiorna l'interfaccia utente con i risultati
         function renderUI() {
             if (convertedBooks.length === 0) {
                 resultsSection.classList.add('hidden');
@@ -543,42 +497,41 @@
             resultsSection.classList.remove('hidden');
             booksCountBadge.textContent = convertedBooks.length;
 
-            const totalNotes = convertedBooks.reduce((sum, b) => sum + b.data.totale_annotazioni, 0);
-            totalAnnotationsText.textContent = `${totalNotes} annotazioni totali estratte da ${convertedBooks.length} ${convertedBooks.length === 1 ? 'libro' : 'libri'}`;
+            const totalNotes = convertedBooks.reduce((sum, b) => sum + b.data.total_annotations, 0);
+            totalAnnotationsText.textContent = `${totalNotes} ${totalNotes === 1 ? 'annotation' : 'annotations'}`;
 
             booksList.innerHTML = '';
 
             convertedBooks.forEach((book, index) => {
-                const card = document.createElement('div');
-                card.className = 'bg-white rounded-xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-slate-300 transition-colors shadow-sm';
+                const row = document.createElement('div');
+                row.className = 'px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-white/[0.03] transition-colors';
                 
-                card.innerHTML = `
+                row.innerHTML = `
                     <div class="min-w-0 flex-grow">
                         <div class="flex items-center gap-2">
-                            <span class="font-semibold text-slate-900 truncate">${escapeHtml(book.data.titolo)}</span>
-                            <span class="shrink-0 px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-600">
-                                ${book.data.totale_annotazioni} note
+                            <span class="font-medium text-[14px] text-white truncate">${escapeHtml(book.data.title)}</span>
+                            <span class="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-medium bg-white/10 text-apple-secondary">
+                                ${book.data.total_annotations}
                             </span>
                         </div>
-                        <div class="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-                            ${book.data.autore ? `<span>Autore: <strong class="font-medium text-slate-700">${escapeHtml(book.data.autore)}</strong></span>` : ''}
-                            <span class="font-mono text-indigo-600">${escapeHtml(book.fileName)}</span>
+                        <div class="text-xs text-apple-secondary mt-0.5 flex items-center gap-2 truncate">
+                            ${book.data.author ? `<span class="truncate">${escapeHtml(book.data.author)}</span><span>·</span>` : ''}
+                            <span class="font-mono text-apple-blue truncate">${escapeHtml(book.fileName)}</span>
                         </div>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
-                        <button onclick="openPreview(${index})" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium transition-colors">
-                            Anteprima JSON
+                        <button onclick="openPreview(${index})" class="px-3 py-1.5 rounded-full bg-apple-elevated hover:bg-white/15 text-white text-xs font-medium transition-colors">
+                            Preview
                         </button>
-                        <button onclick="downloadSingleJson(${index})" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition-colors">
-                            Scarica .json
+                        <button onclick="downloadSingleJson(${index})" class="px-3 py-1.5 rounded-full bg-apple-blue/15 hover:bg-apple-blue/25 text-apple-blue text-xs font-semibold transition-colors">
+                            JSON
                         </button>
                     </div>
                 `;
-                booksList.appendChild(card);
+                booksList.appendChild(row);
             });
         }
 
-        // Scarica un singolo file JSON
         window.downloadSingleJson = function(index) {
             const book = convertedBooks[index];
             const jsonStr = JSON.stringify(book.data, null, 2);
@@ -586,13 +539,12 @@
             triggerDownload(blob, book.fileName);
         };
 
-        // Genera e scarica l'archivio ZIP con tutti i JSON
         downloadZipBtn.addEventListener('click', async () => {
             if (convertedBooks.length === 0) return;
 
-            const originalText = downloadZipBtn.innerHTML;
+            const originalHTML = downloadZipBtn.innerHTML;
             downloadZipBtn.disabled = true;
-            downloadZipBtn.textContent = 'Creazione ZIP...';
+            downloadZipBtn.textContent = 'Zipping...';
 
             try {
                 const zip = new JSZip();
@@ -603,28 +555,26 @@
 
                 const zipBlob = await zip.generateAsync({ type: 'blob' });
                 const dateStamp = new Date().toISOString().slice(0, 10);
-                triggerDownload(zipBlob, `play-books-notes-json-${dateStamp}.zip`);
+                triggerDownload(zipBlob, `play-books-notes-${dateStamp}.zip`);
             } catch (err) {
-                console.error('Errore creazione ZIP:', err);
-                showStatus('Si è verificato un errore durante la generazione dello ZIP.', 'error');
+                console.error('ZIP error:', err);
+                showStatus('Failed to create ZIP archive.', 'error');
             } finally {
                 downloadZipBtn.disabled = false;
-                downloadZipBtn.innerHTML = originalText;
+                downloadZipBtn.innerHTML = originalHTML;
             }
         });
 
-        // Svuota lista
         clearAllBtn.addEventListener('click', () => {
             convertedBooks = [];
             statusBanner.classList.add('hidden');
             renderUI();
         });
 
-        // Funzioni Modal Anteprima
         window.openPreview = function(index) {
             const book = convertedBooks[index];
             modalTitle.textContent = book.fileName;
-            modalSubtitle.textContent = `${book.data.titolo} • ${book.data.totale_annotazioni} annotazioni`;
+            modalSubtitle.textContent = `${book.data.title} · ${book.data.total_annotations} annotations`;
             modalCode.textContent = JSON.stringify(book.data, null, 2);
             previewModal.classList.remove('hidden');
         };
@@ -648,11 +598,10 @@
             document.body.removeChild(textarea);
 
             const orig = copyJsonBtn.textContent;
-            copyJsonBtn.textContent = 'Copiato!';
+            copyJsonBtn.textContent = 'Copied';
             setTimeout(() => copyJsonBtn.textContent = orig, 1500);
         });
 
-        // Utility download file
         function triggerDownload(blob, filename) {
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -664,7 +613,6 @@
             URL.revokeObjectURL(url);
         }
 
-        // Utility escape HTML
         function escapeHtml(str) {
             if (!str) return '';
             return str.replace(/[&<>"']/g, m => ({
